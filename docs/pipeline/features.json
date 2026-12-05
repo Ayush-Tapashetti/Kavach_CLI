@@ -1,0 +1,161 @@
+{
+  "features": [
+    {
+      "id": "FEAT-001",
+      "name": "Static OWASP API analyzer",
+      "priority": "P0",
+      "kind": "product",
+      "optional": false,
+      "persona": "p1",
+      "behaviour": "Parses Express (TypeScript) and FastAPI (Python) code, extracts endpoints, payload models and auth wiring, and flags OWASP API Top 10 issues (broken object/function auth, broken authentication incl. JWT/API-key misuse, mass assignment, excessive data exposure, misconfiguration, secrets) with rule id, severity and file:line",
+      "acceptance": "Scanning a fixture app with 10 seeded vulnerabilities across both languages reports each one with the correct rule id and line, and reports zero findings on the hardened version of the same app",
+      "touches_entity": [
+        "Project",
+        "Endpoint",
+        "Rule",
+        "Finding"
+      ],
+      "touches_route": [
+        "POST /scan",
+        "GET /findings",
+        "GET /endpoints"
+      ],
+      "interactivity": "low"
+    },
+    {
+      "id": "FEAT-002",
+      "name": "Zero-trust policy engine",
+      "priority": "P0",
+      "kind": "product",
+      "optional": false,
+      "persona": "p2",
+      "behaviour": "Evaluates every endpoint against a deny-by-default policy (authn and authz required, no wildcard CORS, TLS only, no unauthenticated state change, least-privilege scopes), using built-in defaults overridable in kavach.policy.yaml",
+      "acceptance": "An unauthenticated POST route is flagged by the default policy, and adding a matching allow rule with a reason in kavach.policy.yaml clears the finding on the next scan",
+      "touches_entity": [
+        "Policy",
+        "PolicyRule",
+        "Endpoint",
+        "Finding"
+      ],
+      "touches_route": [
+        "GET /policy",
+        "PUT /policy",
+        "POST /policy/validate"
+      ],
+      "interactivity": "low"
+    },
+    {
+      "id": "FEAT-003",
+      "name": "Live watch daemon",
+      "priority": "P0",
+      "kind": "product",
+      "optional": false,
+      "persona": "p1",
+      "behaviour": "Background daemon watches the repo, re-analyses only changed files incrementally on save, and streams new and resolved findings to the terminal",
+      "acceptance": "Saving a file that introduces an insecure route surfaces a finding within 300 ms (p95) and removes it within 300 ms after the fix is saved, with idle CPU under 2%",
+      "touches_entity": [
+        "Project",
+        "ScanRun",
+        "Finding"
+      ],
+      "touches_route": [
+        "POST /watch/start",
+        "POST /watch/stop",
+        "GET /watch/events"
+      ],
+      "interactivity": "low"
+    },
+    {
+      "id": "FEAT-004",
+      "name": "Inline fix suggestions",
+      "priority": "P0",
+      "kind": "product",
+      "optional": false,
+      "persona": "p1",
+      "behaviour": "Generates a unified-diff patch for each fixable finding from deterministic rule templates, previews it and applies it on request",
+      "acceptance": "For each templated rule, applying the suggested patch to the fixture app clears that finding on rescan without introducing new ones, fully offline with no model installed",
+      "touches_entity": [
+        "Finding",
+        "FixSuggestion"
+      ],
+      "touches_route": [
+        "GET /findings/:finding_id/fix",
+        "POST /findings/:finding_id/fix/apply"
+      ],
+      "interactivity": "low"
+    },
+    {
+      "id": "FEAT-005",
+      "name": "Local proxy with payload anomaly detection",
+      "priority": "P0",
+      "kind": "product",
+      "optional": false,
+      "persona": "p1",
+      "behaviour": "Optional local reverse proxy in front of the dev API. Learns each endpoint's normal payload shape (types, sizes, key sets, entropy) from local traffic and flags anomalous or injection-like payloads, falling back to strict schema diff until a baseline exists",
+      "acceptance": "After 50 normal requests to an endpoint, a request with an unexpected field, wrong type or injection-style string is flagged, while 20 further normal requests raise no flags",
+      "touches_entity": [
+        "Endpoint",
+        "TrafficSample",
+        "PayloadBaseline",
+        "Finding"
+      ],
+      "touches_route": [
+        "POST /proxy/start",
+        "POST /proxy/stop",
+        "GET /baselines/:endpoint_id"
+      ],
+      "interactivity": "low"
+    }
+  ],
+  "indexable_pages": [],
+  "differentiators": [
+    {
+      "id": "DIFF-001",
+      "name": "Zero-egress proof",
+      "why": "The hard privacy limit is that no code or payload leaves the machine; this makes it verifiable rather than a claim",
+      "demonstrated_by": "`kavach verify-privacy` runs a scan under a network-deny sandbox and fails on any outbound connection attempt; also a CI test"
+    },
+    {
+      "id": "DIFF-002",
+      "name": "Resource governor + benchmark",
+      "why": "Hard limits on idle footprint and incremental scan latency must hold on a developer laptop",
+      "demonstrated_by": "`kavach bench` reports p95 scan latency, idle CPU and RSS against the budgets and fails if they are exceeded"
+    },
+    {
+      "id": "DIFF-003",
+      "name": "Detection eval harness",
+      "why": "Pattern recognition claims need measured precision and recall, not demos",
+      "demonstrated_by": "`kavach eval` runs the scanner and anomaly model over a corpus of intentionally vulnerable TS and Python apps and prints per-OWASP-category precision and recall"
+    }
+  ],
+  "cut": [
+    {
+      "name": "FEAT-AUTH",
+      "reason": "no identity needed (single-user local tool)"
+    },
+    {
+      "name": "FEAT-SEO",
+      "reason": "not meant to be found through search"
+    },
+    {
+      "name": "Cloud sync / team dashboard",
+      "reason": "violates the no-data-leaves-the-machine limit"
+    },
+    {
+      "name": "Active exploitation / fuzzing",
+      "reason": "out of scope; Kavach is a defensive, passive analyzer"
+    },
+    {
+      "name": "Languages beyond TypeScript and Python",
+      "reason": "v1 is limited to Express and FastAPI"
+    },
+    {
+      "name": "Cloud LLM assistance",
+      "reason": "hard privacy limit"
+    },
+    {
+      "name": "Local LLM fix drafting",
+      "reason": "P2, deferred: 4 GB RAM target machines cannot host a model next to the IDE; the FixSuggestion origin field is kept so it can be added later"
+    }
+  ]
+}

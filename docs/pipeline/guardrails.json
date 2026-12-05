@@ -1,0 +1,90 @@
+{
+  "problem": "A developer building TypeScript (Express) or Python (FastAPI) microservices needs API security feedback while code is being written, because security testing happens after deployment and bakes vulnerabilities into the architecture, so Kavach watches the local repo and local API traffic, flags OWASP API Top 10 and zero-trust violations instantly, and produces ready-to-apply inline fixes without any code leaving the machine.",
+  "core_journey": [
+    "Developer runs `kavach watch` in the repo (and optionally `kavach proxy` in front of the local API) to start the local daemon.",
+    "On every file save or local request, Kavach flags insecure endpoints, auth gaps and anomalous payloads in the terminal with severity, rule id and file:line.",
+    "Developer runs `kavach fix` (or accepts a suggestion) to apply a generated patch, and the finding clears on the next scan."
+  ],
+  "personas": [
+    {
+      "id": "p1",
+      "role": "Student/junior full-stack developer",
+      "skill_level": "intermediate",
+      "moment": "Building microservices and wiring third-party APIs, wants security feedback mid-coding"
+    },
+    {
+      "id": "p2",
+      "role": "Hackathon or team lead",
+      "skill_level": "intermediate to advanced",
+      "moment": "Reviewing a teammate's service before merge, wants a quick local pass with a report"
+    }
+  ],
+  "deployment": "cli",
+  "model_backed": true,
+  "deterministic": [
+    "route and endpoint extraction (TS and Python AST)",
+    "OWASP API Top 10 rule matching",
+    "zero-trust policy checks",
+    "secret and token detection",
+    "severity scoring and de-duplication",
+    "PII and secret masking in logs and reports",
+    "template-based fixes for all fixable rules"
+  ],
+  "model": [
+    {
+      "capability": "anomalous payload detection (tiny local ML: running statistics plus a small numpy isolation forest, no heavyweight ML libraries)",
+      "fallback": "strict schema diff against OpenAPI or inferred schema"
+    }
+  ],
+  "hard_limits": [
+    {
+      "text": "No source code, payload, trace or telemetry leaves the machine at runtime; no cloud LLM",
+      "level": "hard"
+    },
+    {
+      "text": "Idle footprint under 2% CPU and under 150 MB RAM",
+      "level": "hard"
+    },
+    {
+      "text": "Incremental scan of a changed file under 300 ms p95",
+      "level": "hard"
+    },
+    {
+      "text": "No LLM in v1 (target dev machines have as little as 4 GB RAM); all fixes come from deterministic templates; local LLM fix drafting is deferred to P2",
+      "level": "hard"
+    },
+    {
+      "text": "Peak RSS under 300 MB during scans and training so the tool coexists with an IDE and the dev server on a 4 GB machine",
+      "level": "hard"
+    },
+    {
+      "text": "v1 analyses TypeScript (Express) and Python (FastAPI) only",
+      "level": "hard"
+    },
+    {
+      "text": "One-command install, no Docker required",
+      "level": "soft"
+    },
+    {
+      "text": "Low false-positive rate with confidence levels and inline suppression",
+      "level": "soft"
+    }
+  ],
+  "signals": {
+    "heavy_interactivity": false,
+    "realtime_required": true,
+    "offline_first": true,
+    "visual_polish": "standard",
+    "multi_user": false,
+    "needs_identity": false,
+    "seo_required": false,
+    "containers_allowed": true
+  },
+  "assumptions": [
+    "A small local web UI for findings is a stretch goal, not v1",
+    "Implementation language is Python 3.12 (decided in Step 4)",
+    "Real time means on file save and per proxied request, not per keystroke",
+    "Proprietary code is analysed in memory; only masked summaries persist locally",
+    "Local LLM fix drafting is deferred to P2 because of 4 GB RAM target machines"
+  ]
+}

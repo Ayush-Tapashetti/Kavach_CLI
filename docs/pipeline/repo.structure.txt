@@ -1,0 +1,79 @@
+kavach/
+├── pyproject.toml
+├── .env.example
+├── README.md
+├── CHANGELOG.md
+├── backend/
+│   ├── errors.json                     (5A.5)
+│   ├── openapi.yaml                    (5D contract)
+│   ├── kavach/
+│   │   ├── __init__.py
+│   │   ├── config.py                   (5A: Zod-equivalent: pydantic-settings)
+│   │   ├── log.py                      (5A: structured JSON logging, masked)
+│   │   ├── app.py                      (FastAPI app factory, lifespan, /health, /ready)
+│   │   ├── errors.py                   (5A.5: AppError, handler, response envelope)
+│   │   ├── cli/                        (Typer entry points: watch, proxy, scan, fix, bench, eval, verify-privacy)
+│   │   │   ├── main.py
+│   │   │   └── render.py               (rich terminal output)
+│   │   ├── routers/                    (5D: thin handlers, call services only)
+│   │   │   ├── scan.py
+│   │   │   ├── findings.py
+│   │   │   ├── endpoints.py
+│   │   │   ├── policy.py
+│   │   │   ├── watch.py
+│   │   │   ├── proxy.py
+│   │   │   └── baselines.py
+│   │   ├── schemas/                    (5D: pydantic request/response models)
+│   │   ├── services/                   (5B: transactional, implements 5D ports)
+│   │   │   ├── scan_service.py
+│   │   │   ├── policy_service.py
+│   │   │   ├── fix_service.py
+│   │   │   ├── watch_service.py
+│   │   │   └── proxy_service.py
+│   │   ├── domain/                     (5B: pure, no I/O, no clock, no randomness)
+│   │   │   ├── extract/                (extractEndpoints: ts_express.py, py_fastapi.py)
+│   │   │   ├── rules/                  (OWASP rule modules, one per category)
+│   │   │   ├── policy.py               (mergePolicy, evaluatePolicy)
+│   │   │   ├── secrets.py              (detectSecrets, maskSensitive)
+│   │   │   ├── findings.py             (fingerprint, reconcile, transitions)
+│   │   │   ├── fixes.py                (buildTemplatePatch, applyPatch, templates/)
+│   │   │   ├── payload.py              (inferShape, schemaDiff, injection patterns)
+│   │   │   ├── anomaly.py              (updateBaseline, scoreAnomalyStat, combineAnomalySignals)
+│   │   │   └── metrics.py              (checkBudgets, computeDetectionMetrics, evaluateEgressLog)
+│   │   ├── integrations/               (5C: adapters with mock + fallback)
+│   │   │   ├── watcher/                (watchfiles adapter)
+│   │   │   ├── parser/                 (tree-sitter adapter, grammar loader)
+│   │   │   ├── proxy/                  (httpx reverse proxy adapter)
+│   │   │   └── isolation_forest/       (numpy model, lazy-loaded)
+│   │   └── storage/
+│   │       ├── models.py               (SQLModel tables from domain.json)
+│   │       ├── session.py
+│   │       └── migrations/             (0001_init.sql ...)
+│   ├── policies/
+│   │   └── default.policy.yaml         (built-in zero-trust defaults)
+│   └── tests/
+│       ├── unit/
+│       ├── integration/
+│       ├── contract/
+│       └── fixtures/
+│           ├── express_vulnerable/
+│           ├── express_hardened/
+│           ├── fastapi_vulnerable/
+│           └── fastapi_hardened/
+├── eval/
+│   └── corpus/                         (labelled vulnerable apps for kavach eval, DIFF-003)
+├── scripts/
+│   ├── gate-lib.mjs
+│   └── gate-01.mjs ... gate-09.mjs
+├── reports/
+└── docs/
+    ├── pipeline/
+    │   ├── 01-problem.md  guardrails.json
+    │   ├── 02-scope.md  features.json
+    │   ├── 03-domain-schema.md  domain.json
+    │   ├── 04-architecture.md  stack.json  repo.structure.txt
+    │   └── build.state.json
+    └── runbooks/
+        └── rollback.md
+
+Not created (decided in Step 4): frontend/, Dockerfiles, docker-compose files, nginx.conf, frontend/docker/40-seo.sh.

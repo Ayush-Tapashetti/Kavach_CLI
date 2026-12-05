@@ -1,0 +1,159 @@
+{
+  "project": "kavach",
+  "pipeline_version": 2,
+  "dials": {
+    "interactivity": "conservative",
+    "realtime_required": true,
+    "offline_first": true,
+    "visual_polish": "standard",
+    "auth": "none",
+    "seo": "none",
+    "model_backed": true,
+    "containers": false
+  },
+  "stages": {
+    "01": {
+      "state": "frozen",
+      "gate": "pass",
+      "gate_run": "2026-12-03T12:32:16.312Z",
+      "unverified": [],
+      "frozen_on": "2026-12-02"
+    },
+    "02": {
+      "gate": "pass",
+      "gate_run": "2026-12-03T12:32:16.347Z",
+      "unverified": [],
+      "state": "frozen",
+      "frozen_on": "2026-12-02"
+    },
+    "03": {
+      "gate": "pass",
+      "gate_run": "2026-12-03T12:32:16.375Z",
+      "unverified": [],
+      "state": "frozen",
+      "frozen_on": "2026-12-02"
+    },
+    "04": {
+      "gate": "pass",
+      "gate_run": "2026-12-03T12:32:16.403Z",
+      "unverified": [],
+      "state": "frozen",
+      "frozen_on": "2026-12-02"
+    },
+    "04b": {
+      "state": "skipped",
+      "notes": "no web frontend / containers for the tool (Step 4 decision)"
+    },
+    "06a": {
+      "state": "skipped",
+      "notes": "no web frontend / containers for the tool (Step 4 decision)"
+    },
+    "06b": {
+      "state": "skipped",
+      "notes": "no web frontend / containers for the tool (Step 4 decision)"
+    },
+    "06c": {
+      "state": "skipped",
+      "notes": "no web frontend / containers for the tool (Step 4 decision)"
+    },
+    "08": {
+      "state": "skipped",
+      "notes": "containers disabled for this local tool (Step 4 decision); /build-08 requested alongside 07 but has nothing to package"
+    },
+    "05a": {
+      "gate": "pass",
+      "gate_run": "2026-12-03T06:08:25.880Z",
+      "unverified": [],
+      "state": "frozen",
+      "frozen_on": "2026-12-02"
+    },
+    "05a5": {
+      "gate": "pass",
+      "gate_run": "2026-12-03T06:08:28.537Z",
+      "unverified": [],
+      "state": "frozen",
+      "frozen_on": "2026-12-02"
+    },
+    "05d-contract": {
+      "gate": "pass",
+      "gate_run": "2026-12-03T06:08:30.417Z",
+      "unverified": [
+        "skeleton handlers"
+      ],
+      "state": "frozen",
+      "frozen_on": "2026-12-02"
+    },
+    "05b": {
+      "gate": "pass",
+      "gate_run": "2026-12-03T06:08:36.183Z",
+      "unverified": [],
+      "state": "awaiting-confirmation"
+    },
+    "05c": {
+      "gate": "pass",
+      "gate_run": "2026-12-03T06:08:38.896Z",
+      "unverified": [],
+      "state": "awaiting-confirmation"
+    },
+    "05d-handlers": {
+      "gate": "pass",
+      "gate_run": "2026-12-03T06:08:43.038Z",
+      "unverified": [],
+      "state": "awaiting-confirmation"
+    },
+    "07": {
+      "gate": "pass",
+      "gate_run": "2026-12-03T12:34:35.003Z",
+      "unverified": [],
+      "state": "awaiting-confirmation"
+    },
+    "09": {
+      "gate": "pass",
+      "gate_run": "2026-12-03T12:34:46.993Z",
+      "unverified": [
+        "launch checklist",
+        "ci has run green on a real runner"
+      ],
+      "state": "awaiting-confirmation"
+    }
+  },
+  "history": [
+    {
+      "ts": "2026-12-02T04:42:03Z",
+      "stage": "01-03",
+      "event": "amended",
+      "reason": "local LLM dropped from v1 and moved to P2 (4 GB RAM target); gates 01-03 re-run and passed",
+      "cascade": []
+    },
+    {
+      "ts": "2026-12-02T04:54:16Z",
+      "stage": "05d-contract",
+      "event": "amended",
+      "reason": "feature route params renamed :finding_id / :endpoint_id (snake_case Python params); gates 05a, 05a5, 05d-contract passed and frozen",
+      "cascade": []
+    },
+    {
+      "ts": "2026-12-02T23:23:45.000Z",
+      "stage": "05b-05d",
+      "event": "built",
+      "reason": "domain, services, integrations, handlers, CLI and differentiator commands built; all gates pass; awaiting user confirmation to freeze",
+      "cascade": []
+    },
+    {
+      "ts": "2026-12-03T06:03:25Z",
+      "stage": "05d-contract",
+      "event": "amended",
+      "reason": "Schemathesis (Step 7) found undocumented responses: 404 PROJECT_NOT_FOUND on startScan/startWatch/startProxy and 503 on startProxy added to the contract; no existing response changed",
+      "cascade": [
+        "05d-handlers"
+      ]
+    },
+    {
+      "ts": "2026-12-03T12:34:46Z",
+      "stage": "09",
+      "event": "built",
+      "reason": "CI + release workflows, CHANGELOG, rollback runbook, README, gate-09 pass; docker and SEO parts skipped (containers off, seo none); pipeline complete pending user confirmation of 05b/05c/05d-handlers/07/09",
+      "cascade": []
+    }
+  ]
+}

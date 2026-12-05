@@ -1,0 +1,1238 @@
+{
+  "id_strategy": "uuid",
+  "entities": [
+    {
+      "name": "Project",
+      "features": [
+        "FEAT-001",
+        "FEAT-003"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "name": "root_path",
+          "type": "text",
+          "nullable": false,
+          "unique": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "languages",
+          "type": "json",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false
+        }
+      ],
+      "relations": [],
+      "indexes": [
+        {
+          "fields": [
+            "root_path"
+          ],
+          "query": "find the project for the directory where the CLI was started"
+        }
+      ]
+    },
+    {
+      "name": "Endpoint",
+      "features": [
+        "FEAT-001",
+        "FEAT-005"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "name": "project_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "method",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "path",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "framework",
+          "type": "enum(express|fastapi)",
+          "nullable": false
+        },
+        {
+          "name": "file_path",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "line",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "handler_name",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "auth_scheme",
+          "type": "enum(none|jwt|api_key|oauth2|session|unknown)",
+          "nullable": false
+        },
+        {
+          "name": "request_schema",
+          "type": "json",
+          "nullable": true
+        },
+        {
+          "name": "response_schema",
+          "type": "json",
+          "nullable": true
+        },
+        {
+          "name": "is_active",
+          "type": "bool",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false
+        }
+      ],
+      "relations": [
+        {
+          "to": "Project",
+          "kind": "many-to-one",
+          "on_delete": "cascade"
+        }
+      ],
+      "indexes": [
+        {
+          "fields": [
+            "project_id",
+            "method",
+            "path"
+          ],
+          "unique": true,
+          "query": "upsert an endpoint after re-extraction and match proxied requests to endpoints"
+        },
+        {
+          "fields": [
+            "project_id",
+            "file_path"
+          ],
+          "query": "re-extract and deactivate endpoints of one changed file during an incremental scan"
+        }
+      ]
+    },
+    {
+      "name": "Rule",
+      "features": [
+        "FEAT-001"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "name": "key",
+          "type": "text",
+          "nullable": false,
+          "unique": true
+        },
+        {
+          "name": "owasp_category",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "enum(static|policy|anomaly)",
+          "nullable": false
+        },
+        {
+          "name": "default_severity",
+          "type": "enum(info|low|medium|high|critical)",
+          "nullable": false
+        },
+        {
+          "name": "languages",
+          "type": "json",
+          "nullable": false
+        },
+        {
+          "name": "fixable",
+          "type": "bool",
+          "nullable": false
+        },
+        {
+          "name": "enabled_by_default",
+          "type": "bool",
+          "nullable": false
+        }
+      ],
+      "relations": [],
+      "indexes": [
+        {
+          "fields": [
+            "key"
+          ],
+          "unique": true,
+          "query": "resolve a rule by its stable key such as KV-API1-BOLA when a finding is produced"
+        }
+      ]
+    },
+    {
+      "name": "Policy",
+      "features": [
+        "FEAT-002"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "name": "project_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "source",
+          "type": "enum(default|file)",
+          "nullable": false
+        },
+        {
+          "name": "file_hash",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "version",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "loaded_at",
+          "type": "timestamp",
+          "nullable": false
+        }
+      ],
+      "relations": [
+        {
+          "to": "Project",
+          "kind": "one-to-one",
+          "on_delete": "cascade"
+        }
+      ],
+      "indexes": [
+        {
+          "fields": [
+            "project_id"
+          ],
+          "unique": true,
+          "query": "load the active policy for a project on every scan"
+        }
+      ]
+    },
+    {
+      "name": "PolicyRule",
+      "features": [
+        "FEAT-002"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "name": "policy_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "match_method",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "match_path",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "requirement",
+          "type": "enum(authn|authz|tls|cors|scope)",
+          "nullable": false
+        },
+        {
+          "name": "effect",
+          "type": "enum(require|allow|deny)",
+          "nullable": false
+        },
+        {
+          "name": "params",
+          "type": "json",
+          "nullable": true
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp",
+          "nullable": true
+        }
+      ],
+      "relations": [
+        {
+          "to": "Policy",
+          "kind": "many-to-one",
+          "on_delete": "cascade"
+        }
+      ],
+      "indexes": [
+        {
+          "fields": [
+            "policy_id",
+            "requirement"
+          ],
+          "query": "fetch all rules of one requirement type when evaluating an endpoint"
+        }
+      ]
+    },
+    {
+      "name": "ScanRun",
+      "features": [
+        "FEAT-003"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "name": "project_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "trigger",
+          "type": "enum(manual|watch|proxy)",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "enum(running|completed|failed)",
+          "nullable": false
+        },
+        {
+          "name": "files_scanned",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "duration_ms",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "new_findings",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "resolved_findings",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "started_at",
+          "type": "timestamp",
+          "nullable": false
+        },
+        {
+          "name": "finished_at",
+          "type": "timestamp",
+          "nullable": true
+        }
+      ],
+      "relations": [
+        {
+          "to": "Project",
+          "kind": "many-to-one",
+          "on_delete": "cascade"
+        }
+      ],
+      "indexes": [
+        {
+          "fields": [
+            "project_id",
+            "started_at"
+          ],
+          "query": "show the latest scan runs of a project and feed the latency benchmark"
+        }
+      ]
+    },
+    {
+      "name": "Finding",
+      "features": [
+        "FEAT-001",
+        "FEAT-002",
+        "FEAT-003",
+        "FEAT-004",
+        "FEAT-005"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "name": "project_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "rule_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "endpoint_id",
+          "type": "uuid",
+          "nullable": true
+        },
+        {
+          "name": "scan_run_id",
+          "type": "uuid",
+          "nullable": true
+        },
+        {
+          "name": "fingerprint",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "source",
+          "type": "enum(static|policy|anomaly)",
+          "nullable": false
+        },
+        {
+          "name": "severity",
+          "type": "enum(info|low|medium|high|critical)",
+          "nullable": false
+        },
+        {
+          "name": "confidence",
+          "type": "float",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "enum(open|fix_applied|resolved|suppressed)",
+          "nullable": false
+        },
+        {
+          "name": "file_path",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "line_start",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "line_end",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "message",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "evidence_masked",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "suppressed_reason",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "first_seen_at",
+          "type": "timestamp",
+          "nullable": false
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamp",
+          "nullable": false
+        },
+        {
+          "name": "resolved_at",
+          "type": "timestamp",
+          "nullable": true
+        }
+      ],
+      "relations": [
+        {
+          "to": "Project",
+          "kind": "many-to-one",
+          "on_delete": "cascade"
+        },
+        {
+          "to": "Rule",
+          "kind": "many-to-one",
+          "on_delete": "restrict"
+        },
+        {
+          "to": "Endpoint",
+          "kind": "many-to-one",
+          "on_delete": "set null"
+        },
+        {
+          "to": "ScanRun",
+          "kind": "many-to-one",
+          "on_delete": "set null"
+        }
+      ],
+      "indexes": [
+        {
+          "fields": [
+            "project_id",
+            "fingerprint"
+          ],
+          "unique": true,
+          "query": "reconcile a new scan result against existing findings without creating duplicates"
+        },
+        {
+          "fields": [
+            "project_id",
+            "status",
+            "severity"
+          ],
+          "query": "list open findings ordered by severity in the terminal"
+        },
+        {
+          "fields": [
+            "endpoint_id"
+          ],
+          "query": "show all findings for one endpoint"
+        }
+      ]
+    },
+    {
+      "name": "FixSuggestion",
+      "features": [
+        "FEAT-004"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "name": "finding_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "origin",
+          "type": "enum(template|local_llm)",
+          "nullable": false
+        },
+        {
+          "name": "diff_text",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "explanation",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "base_file_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "enum(proposed|applied|rejected|stale)",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": false
+        },
+        {
+          "name": "applied_at",
+          "type": "timestamp",
+          "nullable": true
+        }
+      ],
+      "relations": [
+        {
+          "to": "Finding",
+          "kind": "many-to-one",
+          "on_delete": "cascade"
+        }
+      ],
+      "indexes": [
+        {
+          "fields": [
+            "finding_id",
+            "status"
+          ],
+          "query": "fetch the current proposed fix for a finding when the developer runs kavach fix"
+        }
+      ]
+    },
+    {
+      "name": "TrafficSample",
+      "features": [
+        "FEAT-005"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "name": "endpoint_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "shape",
+          "type": "json",
+          "nullable": false
+        },
+        {
+          "name": "body_size_bytes",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "entropy_bits",
+          "type": "float",
+          "nullable": false
+        },
+        {
+          "name": "status_code",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "anomaly_score",
+          "type": "float",
+          "nullable": true
+        },
+        {
+          "name": "is_anomalous",
+          "type": "bool",
+          "nullable": false
+        },
+        {
+          "name": "observed_at",
+          "type": "timestamp",
+          "nullable": false
+        }
+      ],
+      "relations": [
+        {
+          "to": "Endpoint",
+          "kind": "many-to-one",
+          "on_delete": "cascade"
+        }
+      ],
+      "indexes": [
+        {
+          "fields": [
+            "endpoint_id",
+            "observed_at"
+          ],
+          "query": "read recent samples to update a baseline and prune samples past the retention window"
+        }
+      ]
+    },
+    {
+      "name": "PayloadBaseline",
+      "features": [
+        "FEAT-005"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "name": "endpoint_id",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "state",
+          "type": "enum(learning|ready|stale)",
+          "nullable": false
+        },
+        {
+          "name": "sample_count",
+          "type": "int",
+          "nullable": false
+        },
+        {
+          "name": "key_stats",
+          "type": "json",
+          "nullable": false
+        },
+        {
+          "name": "size_mean",
+          "type": "float",
+          "nullable": false
+        },
+        {
+          "name": "size_m2",
+          "type": "float",
+          "nullable": false
+        },
+        {
+          "name": "entropy_mean",
+          "type": "float",
+          "nullable": false
+        },
+        {
+          "name": "entropy_m2",
+          "type": "float",
+          "nullable": false
+        },
+        {
+          "name": "model_blob",
+          "type": "bytes",
+          "nullable": true
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": false
+        }
+      ],
+      "relations": [
+        {
+          "to": "Endpoint",
+          "kind": "one-to-one",
+          "on_delete": "cascade"
+        }
+      ],
+      "indexes": [
+        {
+          "fields": [
+            "endpoint_id"
+          ],
+          "unique": true,
+          "query": "load the baseline for the endpoint of every proxied request"
+        }
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "entity": "Finding",
+      "states": [
+        "open",
+        "fix_applied",
+        "resolved",
+        "suppressed"
+      ],
+      "initial": "open",
+      "transitions": [
+        {
+          "from": "open",
+          "event": "apply_fix",
+          "to": "fix_applied",
+          "guard": "an applied FixSuggestion exists for the finding"
+        },
+        {
+          "from": "open",
+          "event": "rescan_absent",
+          "to": "resolved",
+          "guard": "fingerprint not produced by the latest scan of the affected file"
+        },
+        {
+          "from": "open",
+          "event": "suppress",
+          "to": "suppressed",
+          "guard": "suppressed_reason is non-empty"
+        },
+        {
+          "from": "fix_applied",
+          "event": "rescan_absent",
+          "to": "resolved",
+          "guard": "fingerprint not produced by the latest scan"
+        },
+        {
+          "from": "fix_applied",
+          "event": "rescan_present",
+          "to": "open",
+          "guard": "fingerprint still produced after the fix"
+        },
+        {
+          "from": "suppressed",
+          "event": "unsuppress",
+          "to": "open",
+          "guard": "user request or suppression expired"
+        },
+        {
+          "from": "resolved",
+          "event": "rescan_present",
+          "to": "open",
+          "guard": "fingerprint produced again (regression)"
+        }
+      ]
+    },
+    {
+      "entity": "FixSuggestion",
+      "states": [
+        "proposed",
+        "applied",
+        "rejected",
+        "stale"
+      ],
+      "initial": "proposed",
+      "transitions": [
+        {
+          "from": "proposed",
+          "event": "apply",
+          "to": "applied",
+          "guard": "patch applies cleanly and file hash equals base_file_hash"
+        },
+        {
+          "from": "proposed",
+          "event": "reject",
+          "to": "rejected",
+          "guard": "none"
+        },
+        {
+          "from": "proposed",
+          "event": "file_changed",
+          "to": "stale",
+          "guard": "current file hash differs from base_file_hash"
+        }
+      ]
+    },
+    {
+      "entity": "PayloadBaseline",
+      "states": [
+        "learning",
+        "ready",
+        "stale"
+      ],
+      "initial": "learning",
+      "transitions": [
+        {
+          "from": "learning",
+          "event": "sample_added",
+          "to": "ready",
+          "guard": "sample_count >= min_samples (default 50)"
+        },
+        {
+          "from": "ready",
+          "event": "schema_changed",
+          "to": "stale",
+          "guard": "endpoint request schema changed in the latest scan"
+        },
+        {
+          "from": "stale",
+          "event": "reset",
+          "to": "learning",
+          "guard": "sample_count reset to 0"
+        }
+      ]
+    },
+    {
+      "entity": "ScanRun",
+      "states": [
+        "running",
+        "completed",
+        "failed"
+      ],
+      "initial": "running",
+      "transitions": [
+        {
+          "from": "running",
+          "event": "finish",
+          "to": "completed",
+          "guard": "all targeted files analysed"
+        },
+        {
+          "from": "running",
+          "event": "error",
+          "to": "failed",
+          "guard": "unrecoverable analyser error"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "name": "extractEndpoints",
+      "signature": "(file: SourceFile, language?: Language) -> EndpointDescriptor[]",
+      "features": [
+        "FEAT-001"
+      ],
+      "deterministic": true,
+      "errors": [
+        "UnsupportedLanguage"
+      ]
+    },
+    {
+      "name": "evaluateStaticRules",
+      "signature": "(endpoints: EndpointDescriptor[], source: SourceFile, rules: RuleDef[]) -> RawFinding[]",
+      "features": [
+        "FEAT-001"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "detectSecrets",
+      "signature": "(text: string, entropyThreshold: number) -> SecretHit[]",
+      "features": [
+        "FEAT-001"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "scoreSeverity",
+      "signature": "(rule: Rule, context: EndpointContext) -> Severity",
+      "features": [
+        "FEAT-001"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "mergePolicy",
+      "signature": "(defaults: PolicyDoc, overrides: PolicyDoc | null, now: Timestamp) -> PolicyDoc",
+      "features": [
+        "FEAT-002"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "evaluatePolicy",
+      "signature": "(endpoints: EndpointDescriptor[], facts: FileFacts[], policy: PolicyDoc) -> RawFinding[]",
+      "features": [
+        "FEAT-002"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "fingerprintFinding",
+      "signature": "(finding: RawFinding) -> string",
+      "features": [
+        "FEAT-001",
+        "FEAT-003"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "reconcileFindings",
+      "signature": "(existing: ExistingFinding[], current: (string, RawFinding)[], scope: ScanScope, now: Timestamp) -> FindingDiff",
+      "features": [
+        "FEAT-003"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "transitionFinding",
+      "signature": "(state: FindingState, event: FindingEvent, ctx: FindingContext) -> FindingState",
+      "features": [
+        "FEAT-003",
+        "FEAT-004"
+      ],
+      "deterministic": true,
+      "errors": [
+        "IllegalTransition",
+        "GuardFailed"
+      ]
+    },
+    {
+      "name": "transitionFix",
+      "signature": "(state: FixState, event: FixEvent, ctx: FixContext) -> FixState",
+      "features": [
+        "FEAT-004"
+      ],
+      "deterministic": true,
+      "errors": [
+        "IllegalTransition",
+        "GuardFailed"
+      ]
+    },
+    {
+      "name": "transitionBaseline",
+      "signature": "(state: BaselineState, event: BaselineEvent, ctx: BaselineContext) -> BaselineState",
+      "features": [
+        "FEAT-005"
+      ],
+      "deterministic": true,
+      "errors": [
+        "IllegalTransition",
+        "GuardFailed"
+      ]
+    },
+    {
+      "name": "buildTemplatePatch",
+      "signature": "(target: FixTarget, source: SourceFile) -> Patch",
+      "features": [
+        "FEAT-004"
+      ],
+      "deterministic": true,
+      "errors": [
+        "NoTemplateForRule",
+        "PatchNotApplicable"
+      ]
+    },
+    {
+      "name": "applyPatch",
+      "signature": "(source: SourceFile, diff: UnifiedDiff, baseHash?: string) -> string",
+      "features": [
+        "FEAT-004"
+      ],
+      "deterministic": true,
+      "errors": [
+        "PatchConflict",
+        "StaleBase"
+      ]
+    },
+    {
+      "name": "maskSensitive",
+      "signature": "(text: string) -> string",
+      "features": [
+        "FEAT-001",
+        "FEAT-005",
+        "DIFF-001"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "inferShape",
+      "signature": "(payload: JsonValue) -> PayloadShape",
+      "features": [
+        "FEAT-005"
+      ],
+      "deterministic": true,
+      "errors": [
+        "PayloadTooLarge"
+      ]
+    },
+    {
+      "name": "schemaDiff",
+      "signature": "(shape: PayloadShape, schema: object) -> SchemaViolation[]",
+      "features": [
+        "FEAT-005"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "detectInjectionPatterns",
+      "signature": "(keys: string[], strings: (string, string)[]) -> PatternHit[]",
+      "features": [
+        "FEAT-005"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "updateBaseline",
+      "signature": "(baseline: PayloadBaseline, shape: PayloadShape, sizeBytes: number, entropyBits: number) -> PayloadBaseline",
+      "features": [
+        "FEAT-005"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "scoreAnomalyStat",
+      "signature": "(baseline: PayloadBaseline, shape: PayloadShape, sizeBytes: number, entropyBits: number) -> StatScore",
+      "features": [
+        "FEAT-005"
+      ],
+      "deterministic": true,
+      "errors": [
+        "BaselineNotReady"
+      ]
+    },
+    {
+      "name": "combineAnomalySignals",
+      "signature": "(stat: StatScore | null, model: number | null, patterns: PatternHit[], thresholds: Thresholds) -> AnomalyVerdict",
+      "features": [
+        "FEAT-005"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "evaluateEgressLog",
+      "signature": "(attempts: EgressAttempt[], allowlist: string[]) -> EgressVerdict",
+      "features": [
+        "DIFF-001"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "checkBudgets",
+      "signature": "(measured: BenchMeasurements, budgets: Budgets) -> BudgetReport",
+      "features": [
+        "DIFF-002"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "computeDetectionMetrics",
+      "signature": "(expected: LabeledFinding[], actual: RawFinding[], lineTolerance?: number) -> MetricsByCategory",
+      "features": [
+        "DIFF-003"
+      ],
+      "deterministic": true,
+      "errors": []
+    },
+    {
+      "name": "extractFileFacts",
+      "features": [
+        "FEAT-002"
+      ],
+      "deterministic": true,
+      "errors": [],
+      "signature": "(file: SourceFile) -> FileFacts"
+    },
+    {
+      "name": "parsePolicyYaml",
+      "features": [
+        "FEAT-002"
+      ],
+      "deterministic": true,
+      "errors": [
+        "InvalidPolicy"
+      ],
+      "signature": "(text: string) -> PolicyDoc"
+    },
+    {
+      "name": "validatePolicyYaml",
+      "features": [
+        "FEAT-002"
+      ],
+      "deterministic": true,
+      "errors": [],
+      "signature": "(text: string) -> PolicyIssue[]"
+    },
+    {
+      "name": "assignFingerprints",
+      "features": [
+        "FEAT-001",
+        "FEAT-003"
+      ],
+      "deterministic": true,
+      "errors": [],
+      "signature": "(findings: RawFinding[]) -> (string, RawFinding)[]"
+    },
+    {
+      "name": "collectStrings",
+      "features": [
+        "FEAT-005"
+      ],
+      "deterministic": true,
+      "errors": [],
+      "signature": "(payload: JsonValue) -> (string, string)[]"
+    },
+    {
+      "name": "statFromSchema",
+      "features": [
+        "FEAT-005"
+      ],
+      "deterministic": true,
+      "errors": [],
+      "signature": "(violations: SchemaViolation[]) -> StatScore"
+    }
+  ]
+}

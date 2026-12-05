@@ -1,0 +1,30 @@
+{
+  "backend": {
+    "language": "python",
+    "python_version": "3.12",
+    "framework": "fastapi",
+    "server": "uvicorn",
+    "orm": "sqlmodel",
+    "host": "127.0.0.1",
+    "port": 7878,
+    "proxy_port": 7879,
+    "api_prefix": "/v1",
+    "strip_prefix": false,
+    "health_path": "/health",
+    "ready_path": "/ready",
+    "parser": "tree-sitter",
+    "file_watcher": "watchfiles",
+    "ml": { "libs": ["numpy"], "models": ["welford-running-stats", "isolation-forest-numpy"], "lazy_import": true, "llm": "none (P2)" },
+    "cli": "typer",
+    "terminal_ui": "rich"
+  },
+  "database": { "engine": "sqlite", "dev": "sqlite", "path": ".kavach/kavach.db", "journal_mode": "wal", "migrations": "sql-files-with-user_version" },
+  "frontend": { "framework": "none", "state": "none", "styling": "rich-terminal", "realtime": "sse" },
+  "auth": { "mode": "none", "local_control_token": true },
+  "seo": { "mode": "none" },
+  "interactivity": "conservative",
+  "model_backed": true,
+  "containers": { "enabled": false, "reason": "native pip/pipx install; a Docker daemon alone would eat the 4 GB RAM budget; containers only for CI fixture apps (decided in Step 9)", "services": [] },
+  "budgets": { "idle_rss_mb": 150, "peak_rss_mb": 300, "idle_cpu_pct": 2, "incremental_scan_p95_ms": 300 },
+  "skipped_stages": ["04b", "05a5-auth", "06a", "06b", "06c", "08"]
+}
