@@ -11,7 +11,7 @@ Finds OWASP API Top 10 and zero-trust issues as you save files, suggests the fix
 ![tests](https://img.shields.io/badge/tests-181%20passing-brightgreen)
 ![mypy](https://img.shields.io/badge/mypy-strict-informational)
 ![egress](https://img.shields.io/badge/network%20egress-zero%20(verified)-success)
-![license](https://img.shields.io/badge/license-MIT-brightyellow)
+![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 </div>
 
