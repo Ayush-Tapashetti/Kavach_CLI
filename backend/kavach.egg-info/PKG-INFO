@@ -1,0 +1,31 @@
+Metadata-Version: 2.4
+Name: kavach
+Version: 0.1.0
+Summary: Local, privacy-first, real-time API security scanner for TypeScript (Express) and Python (FastAPI)
+Requires-Python: >=3.12
+Requires-Dist: fastapi==0.165.0
+Requires-Dist: uvicorn==0.55.0
+Requires-Dist: pydantic==2.14.4
+Requires-Dist: pydantic-settings==2.16.3
+Requires-Dist: sqlmodel==0.0.50
+Requires-Dist: sqlalchemy==2.1.9
+Requires-Dist: tree-sitter==0.27.0
+Requires-Dist: tree-sitter-python==0.25.0
+Requires-Dist: tree-sitter-typescript==0.23.2
+Requires-Dist: watchfiles==1.3.0
+Requires-Dist: numpy==2.5.5
+Requires-Dist: typer==0.29.3
+Requires-Dist: rich==15.0.0
+Requires-Dist: httpx==0.29.0
+Requires-Dist: pyyaml==6.0.4
+Requires-Dist: psutil==7.2.2
+Provides-Extra: dev
+Requires-Dist: pytest==9.2.0; extra == "dev"
+Requires-Dist: pytest-asyncio==1.5.0; extra == "dev"
+Requires-Dist: hypothesis==6.170.27; extra == "dev"
+Requires-Dist: mypy==2.4.1; extra == "dev"
+Requires-Dist: ruff==0.17.6; extra == "dev"
+Requires-Dist: types-PyYAML; extra == "dev"
+Requires-Dist: openapi-spec-validator; extra == "dev"
+Requires-Dist: schemathesis==4.34.4; extra == "dev"
+Requires-Dist: types-psutil; extra == "dev"

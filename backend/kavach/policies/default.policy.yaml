@@ -1,0 +1,37 @@
+# Kavach built-in zero-trust defaults. Override per project in kavach.policy.yaml.
+# Deny by default: every endpoint must authenticate; writes must also authorize.
+version: 1
+rules:
+  - name: authn-required
+    requirement: authn
+    effect: require
+    match_path: "/**"
+
+  - name: authz-on-writes
+    requirement: authz
+    effect: require
+    match_method: [POST, PUT, PATCH, DELETE]
+    match_path: "/**"
+
+  - name: no-wildcard-cors
+    requirement: cors
+    effect: require
+    match_path: "/**"
+
+  - name: tls-only
+    requirement: tls
+    effect: require
+    match_path: "/**"
+
+  # Routes that cannot sensibly require authentication.
+  - name: public-probes
+    requirement: authn
+    effect: allow
+    match_path: ["/health", "/healthz", "/ready", "/live", "/docs", "/openapi.json", "/favicon.ico"]
+    reason: "built-in: liveness probes and API docs"
+
+  - name: public-auth-entrypoints
+    requirement: authn
+    effect: allow
+    match_path: ["/login", "/signin", "/register", "/signup", "/token", "/**/login", "/**/signin", "/**/register", "/**/signup", "/**/token", "/**/refresh"]
+    reason: "built-in: routes that issue credentials must be reachable without them"
