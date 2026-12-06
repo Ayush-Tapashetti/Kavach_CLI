@@ -206,6 +206,3 @@ Current build state and unverified items are tracked in [`STATUS.md`](STATUS.md)
 - Cross-file Express router mounts are heuristic.
 - No downgrade migrations, and an older Kavach opening a newer database does not refuse (see the runbook).
 
-## License
-
-No `LICENSE` file is included yet. Add one (MIT or Apache-2.0 are common choices) and update the badge.
